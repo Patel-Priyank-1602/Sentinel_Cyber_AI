@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://sentinelcyberai.netlify.app"><img src="https://img.shields.io/badge/🌐_Live_Demo-sentinelcyberai.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Live Demo" /></a>
+  <a href="https://sentinelcyberai.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo_(OCR_Active)-sentinelcyberai.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo (Vercel - Full OCR)" /></a>
+  <a href="https://sentinelcyberai.netlify.app"><img src="https://img.shields.io/badge/%F0%9F%8C%90_Alt_Demo-sentinelcyberai.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Alt Demo (Netlify)" /></a>
 </p>
 
 <p align="center">
@@ -31,8 +32,8 @@
 
 <br/>
 
-> [!WARNING]
-> **Image Scanning on Live Demo:** The hosted demo at [sentinelcyberai.netlify.app](https://sentinelcyberai.netlify.app) runs on **Render's free tier** with limited CPU & RAM. Image/OCR scans may be **slow or timeout**. Text, URL, email, and phone scans work perfectly. For reliable image scanning, **fork this repo and run the backend locally** — see [Getting Started](#getting-started).
+> [!NOTE]
+> **Full OCR & Image Scanning Live Demo:** Visit **[sentinelcyberai.vercel.app](https://sentinelcyberai.vercel.app)** (powered by Hugging Face Spaces) — **OCR text extraction, QR decoding, and image scanning work reliably here** alongside text, URL, email, and phone detection. *(The older [sentinelcyberai.netlify.app](https://sentinelcyberai.netlify.app) demo runs on Render's free tier, where image/OCR scans may be slow or timeout.)*
 
 ---
 
@@ -251,8 +252,10 @@ Uploaded Image
 
 | Technology | Purpose |
 |---|---|
-| **Netlify** | Frontend Hosting |
-| **Render** | Backend Hosting (Docker) |
+| **Vercel** | Primary Frontend Hosting ([sentinelcyberai.vercel.app](https://sentinelcyberai.vercel.app)) |
+| **Hugging Face Spaces** | Backend & OCR / ML Hosting (`sdk: gradio` + FastAPI) |
+| **Netlify** | Secondary Frontend Hosting |
+| **Render** | Legacy Backend Hosting |
 | **Supabase** | Database (PostgreSQL) |
 | **Docker** | Containerized Backend Deployment |
 
@@ -488,17 +491,22 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 
 For more information, visit [diploi.com](https://diploi.com/).
 
-### Option 2: Local Docker Build
+### Option 2: Vercel (Frontend) + Hugging Face Spaces (Backend & OCR)
+
+- **Backend & OCR API:** Deployed on Hugging Face Spaces (`backend/app.py`, `backend/packages.txt` with `tesseract-ocr` & `libzbar0`, and `full_pipeline.pkl`) — full OCR text extraction works without Render's 512MB RAM limits.
+- **Frontend:** Deployed on Vercel (`Root Directory: frontend`, `VITE_API_URL` pointing to the Hugging Face Space URL) at **[sentinelcyberai.vercel.app](https://sentinelcyberai.vercel.app)**.
+
+### Option 3: Local Docker Build
 
 The backend includes a production-ready Dockerfile with Tesseract OCR pre-installed.
 
 ```bash
 cd backend
 docker build -t sentinel-backend .
-docker run -p 8000:8000 sentinel-backend
+docker run -p 7860:7860 sentinel-backend
 ```
 
-### Option 3: Deploy Backend to Render
+### Option 4: Deploy Backend to Render
 
 1. Push to GitHub
 2. Create a new **Web Service** on [Render](https://render.com)
