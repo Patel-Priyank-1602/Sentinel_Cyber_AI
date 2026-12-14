@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from fastapi.concurrency import run_in_threadpool
 
 from models.schemas import ScanResponse, FeatureExtraction, RiskLevel, ScanType
 from ml.text_classifier import classify_text
@@ -131,23 +132,23 @@ async def unified_scan(
 
         # Try QR decode first
         from services.qr_decoder import decode_qr
-        qr_result = decode_qr(contents)
+        qr_result = await run_in_threadpool(decode_qr, contents)
 
         if qr_result.get("data"):
             qr_data = qr_result["data"]
             # If QR contains URL, analyze it
             if qr_data.startswith(("http://", "https://", "www.")):
-                url_result = analyze_url(qr_data)
+                url_result = await run_in_threadpool(analyze_url, qr_data)
                 url_result["explanations"].insert(0, f"📱 QR Code decoded → {qr_data}")
                 return _build_response("qr", url_result, qr_data)
             # Otherwise analyze QR text
-            text_result = classify_text(qr_data)
+            text_result = await run_in_threadpool(classify_text, qr_data)
             text_result["explanations"].insert(0, f"📱 QR Code decoded → {qr_data}")
             return _build_response("qr", text_result, qr_data)
 
         # No QR found → try OCR
         from ocr.processor import extract_text_from_image
-        ocr_result = extract_text_from_image(contents)
+        ocr_result = await run_in_threadpool(extract_text_from_image, contents)
         extracted_text = ocr_result.get("text", "")
         ocr_error = ocr_result.get("error", "")
 
@@ -162,7 +163,7 @@ async def unified_scan(
             }, file.filename or "uploaded_image")
 
         # Analyze the extracted text
-        result = classify_text(extracted_text)
+        result = await run_in_threadpool(classify_text, extracted_text)
         result["explanations"].insert(
             0, f"📷 Text extracted via OCR (confidence: {ocr_result.get('confidence', 'N/A')}%)"
         )
@@ -178,13 +179,13 @@ async def unified_scan(
     detected_type = _detect_input_type(input_data)
 
     if detected_type == "url":
-        result = analyze_url(input_data)
+        result = await run_in_threadpool(analyze_url, input_data)
     elif detected_type == "email":
-        result = parse_email(input_data)
+        result = await run_in_threadpool(parse_email, input_data)
     elif detected_type == "phone":
-        result = analyze_phone(input_data)
+        result = await run_in_threadpool(analyze_phone, input_data)
     else:
-        result = classify_text(input_data)
+        result = await run_in_threadpool(classify_text, input_data)
 
     return _build_response(detected_type, result, input_data)
 
