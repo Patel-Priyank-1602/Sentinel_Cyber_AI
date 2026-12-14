@@ -3,8 +3,13 @@ Hugging Face Spaces Entrypoint (Gradio SDK + FastAPI)
 Serves the FastAPI backend (/api/scan, /health, /docs) alongside a Gradio test UI at /.
 """
 
+import inspect
 import io
 import os
+
+# Disable Gradio SSR before importing gradio so its Node server does not grab port 7860
+os.environ["GRADIO_SSR_MODE"] = "false"
+
 import gradio as gr
 import uvicorn
 
@@ -87,7 +92,10 @@ with gr.Blocks(title="Sentinel AI API") as demo:
 
 # Remove FastAPI's root GET / route so Gradio serves the UI at / while /api/*, /health, /docs stay active
 app.router.routes = [r for r in app.router.routes if getattr(r, "path", None) != "/"]
-app = gr.mount_gradio_app(app, demo, path="/")
+mount_kwargs = {"path": "/"}
+if "ssr_mode" in inspect.signature(gr.mount_gradio_app).parameters:
+    mount_kwargs["ssr_mode"] = False
+app = gr.mount_gradio_app(app, demo, **mount_kwargs)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 7860)))
