@@ -216,8 +216,9 @@ export default function Scan() {
                   <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-accent-400 flex-shrink-0 mt-0.5" />
                   <p className="text-[10px] sm:text-xs text-surface-400 leading-relaxed">
                     <span className="text-accent-300 font-semibold">Image scanning note:</span>{" "}
-                    The hosted demo runs on Render's free tier with limited resources. Image/OCR scans may be slow or timeout.
-                    For reliable image scanning, <a href="https://github.com/Patel-Priyank-1602/Sentinel_Cyber_AI" target="_blank" rel="noopener noreferrer" className="text-accent-400 underline underline-offset-2 hover:text-accent-300 transition-colors">fork the repo</a> and run the backend locally.
+                    The hosted demo on Render has limited resources, so image/OCR scans may be slow or timeout.
+                    For reliable image scanning and OCR text extraction, visit{" "}
+                    <a href="https://sentinelcyberai.vercel.app" target="_blank" rel="noopener noreferrer" className="text-accent-400 underline underline-offset-2 hover:text-accent-300 transition-colors">https://sentinelcyberai.vercel.app</a>.
                   </p>
                 </div>
 
