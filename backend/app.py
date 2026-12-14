@@ -10,6 +10,15 @@ import os
 # Disable Gradio SSR before importing gradio so its Node server does not grab port 7860
 os.environ["GRADIO_SSR_MODE"] = "false"
 
+try:
+    import spaces
+
+    @spaces.GPU
+    def _zerogpu_ready():
+        return "ready"
+except ImportError:
+    spaces = None
+
 import gradio as gr
 import uvicorn
 
@@ -90,12 +99,17 @@ with gr.Blocks(title="Sentinel AI API") as demo:
     output = gr.JSON(label="Analysis Result")
     scan_btn.click(fn=_analyze_from_ui, inputs=[text_in, img_in], outputs=output)
 
-# Remove FastAPI's root GET / route so Gradio serves the UI at / while /api/*, /health, /docs stay active
-app.router.routes = [r for r in app.router.routes if getattr(r, "path", None) != "/"]
-mount_kwargs = {"path": "/"}
+# Keep FastAPI's GET / returning 200 OK for HF readiness probes, and mount Gradio UI at /ui
+mount_kwargs = {"path": "/ui"}
 if "ssr_mode" in inspect.signature(gr.mount_gradio_app).parameters:
     mount_kwargs["ssr_mode"] = False
 app = gr.mount_gradio_app(app, demo, **mount_kwargs)
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 7860)))
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 7860)),
+        proxy_headers=True,
+        forwarded_allow_ips="*",
+    )

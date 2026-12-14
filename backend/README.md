@@ -14,7 +14,8 @@ FastAPI + Gradio backend for multimodal phishing, scam, URL, email, phone, QR co
 
 ## Endpoints
 
-- `GET /` — Interactive Gradio test UI
+- `GET /` — API status
+- `GET /ui` — Interactive Gradio test UI
 - `GET /health` — Health check and ML model status
 - `GET /docs` — Interactive Swagger API docs
 - `POST /api/scan` — Unified text / URL / email / phone / image (OCR + QR) scanner
